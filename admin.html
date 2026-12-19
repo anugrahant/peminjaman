@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Monitoring & Generator Peminjaman Sarpras DTETI</title>
+    <!-- Library SheetJS untuk Import Excel (.xlsx, .xls, .csv) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --navy: #0e3d6e;
+            --navy-dark: #092c50;
+            --blue-btn: #255a8f;
+            --blue-btn-hover: #306da8;
+            --amber: #f59e0b;
+            --amber-hover: #d97706;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #cbd5e1;
+            --border-light: #e2e8f0;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            padding-bottom: 48px;
+        }
+
+        /* HEADER */
+        header {
+            background: linear-gradient(90deg, var(--navy-dark), var(--navy));
+            color: #fff;
+            padding: 16px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+        }
+        .header-brand h1 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            letter-spacing: -0.2px;
+        }
+        .header-brand p {
+            font-size: 0.82rem;
+            color: #cbd5e1;
+            margin-top: 2px;
+        }
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        .btn {
+            border: 1px solid transparent;
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+        .btn-glass {
+            background: rgba(255, 255, 255, 0.14);
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+        .btn-glass:hover {
+            background: rgba(255, 255, 255, 0.24);
+        }
+        .btn-save {
+            background: #0d9488;
+            color: #fff;
+            border-color: #0f766e;
+        }
+        .btn-save:hover {
+            background: #0f766e;
+        }
+        .btn-amber {
+            background: var(--amber);
+            color: #111827;
+        }
+        .btn-amber:hover {
+            background: var(--amber-hover);
+            color: #fff;
+        }
+        .btn-outline {
+            background: #fff;
+            color: var(--text);
+            border-color: var(--border);
+        }
+        .btn-outline:hover {
+            background: #f8fafc;
+        }
+        .btn-primary {
+            background: var(--navy);
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background: var(--navy-dark);
+        }
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+        }
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        .btn-sm {
+            padding: 5px 9px;
+            font-size: 0.76rem;
+        }
+
+        /* CONTAINER & TABS */
+        .container {
+            max-width: 1360px;
+            margin: 18px auto;
+            padding: 0 20px;
+        }
+        .tabs-bar {
+            display: inline-flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            background: #e2e8f0;
+            padding: 5px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+        }
+        .tab-btn {
+            border: none;
+            background: transparent;
+            color: #334155;
+            padding: 9px 16px;
+            border-radius: 7px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+        .tab-btn:hover {
+            color: var(--navy);
+        }
+        .tab-btn.active {
+            background: #fff;
+            color: var(--navy);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+        }
+        .tab-panel {
+            display: none;
+        }
+        .tab-panel.active {
+            display: block;
+        }
+
+        /* CARDS & PANELS */
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 22px 24px;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+        }
+        .panel-header {
+            margin-bottom: 18px;
+        }
+        .panel-header h2 {
+            font-size: 1.15rem;
+            color: var(--navy-dark);
+            font-weight: 700;
+        }
+        .panel-header p {
+            font-size: 0.84rem;
+            color: var(--muted);
+            margin-top: 3px;
+        }
+
+        /* KPI */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .kpi-card {
+            background: #fff;
+            border: 1px solid var(--border-light);
+            border-left: 4px solid var(--navy);
+            border-radius: 10px;
+            padding: 15px 18px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        }
+        .kpi-card.warn { border-left-color: #f59e0b; }
+        .kpi-card.ok { border-left-color: #10b981; }
+        .kpi-card.bad { border-left-color: #ef4444; }
+        .kpi-label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .kpi-val {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-top: 4px;
+            color: var(--navy-dark);
+        }
+
+        /* FILTERS & TABLE */
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+            align-items: center;
+        }
+        .filters input,
+        .filters select {
+            padding: 8px 11px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            font-size: 0.85rem;
+            background: #fff;
+        }
+        .filters input[type="text"] {
+            flex: 1;
+            min-width: 240px;
+        }
+        .table-wrap {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.84rem;
+        }
+        th, td {
+            padding: 10px 9px;
+            border-bottom: 1px solid var(--border-light);
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background: #f8fafc;
+            color: #334155;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        tr:hover td {
+            background: #f8fafc;
+        }
+        .pre-line {
+            white-space: pre-line;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.73rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .badge-warn { background: #fef3c7; color: #92400e; }
+        .badge-ok { background: #d1fae5; color: #065f46; }
+        .badge-bad { background: #fee2e2; color: #991b1b; }
+        .badge-info { background: #e0f2fe; color: #075985; }
+        .wa-link {
+            color: #059669;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .wa-link:hover { text-decoration: underline; }
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 14px;
+            font-size: 0.83rem;
+            color: var(--muted);
+        }
+
+        /* GENERATOR FORM */
+        .form-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+        .form-group label {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #334155;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            font-size: 0.86rem;
+            color: var(--text);
+            background: #fff;
+            transition: border-color 0.15s ease;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--navy);
+            box-shadow: 0 0 0 2px rgba(14, 61, 110, 0.12);
+        }
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 8px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-light);
+        }
+
+        /* REMINDER TEMPLATES */
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 16px;
+        }
+        .template-card {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+            background: #f8fafc;
+        }
+        .template-card h3 {
+            font-size: 0.95rem;
+            color: var(--navy-dark);
+            margin-bottom: 8px;
+        }
+        .template-box {
+            width: 100%;
+            min-height: 150px;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: #fff;
+            font-size: 0.83rem;
+            line-height: 1.5;
+            margin-bottom: 10px;
+            resize: vertical;
+        }
+
+        /* TOAST */
+        .toast {
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            background: #0f172a;
+            color: #fff;
+            padding: 11px 18px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.22s ease;
+            pointer-events: none;
+            z-index: 2000;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 960px) {
+            .form-grid-4 { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 640px) {
+            .form-grid-4, .form-grid-2 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-brand">
+            <h1>Sistem Monitoring &amp; Generator Peminjaman Sarpras DTETI</h1>
+            <p>Departemen Teknik Elektro dan Teknologi Informasi — Fakultas Teknik UGM</p>
+<p>https://script.google.com/macros/s/AKfycbyFHsKgjUYYWTIV9676ck8ihwF6n8YjlS2cQct1Ou0OrUoFfWeIBeDWzQOGGLuseG1BFg/exec<p>
+
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-save" onclick="manualSaveLocal()" title="Simpan paksa seluruh data ke Local Storage browser">💾 Simpan Lokal</button>
+            <button class="btn btn-glass" onclick="openGasModal()" title="Hubungkan ke Google Sheets via Apps Script">🔗 Sync G-Sheet</button>
+            <input type="file" id="import-excel-input" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleImportExcel(event)">
+            <button class="btn btn-glass" onclick="document.getElementById('import-excel-input').click()" title="Import file Excel (.xlsx, .xls) atau CSV">📤 Import Excel</button>
+            <button class="btn btn-glass" onclick="exportJSON()" title="Download backup seluruh data dalam format JSON">📥 Export JSON</button>
+            <input type="file" id="import-json-input" accept=".json" style="display:none;" onchange="handleImportJSON(event)">
+            <button class="btn btn-glass" onclick="document.getElementById('import-json-input').click()" title="Pulihkan data dari file backup JSON">📂 Import JSON</button>
+            <button class="btn btn-glass" onclick="exportCSV()" title="Download rekap CSV untuk Excel">📄 Export CSV</button>
+            <button class="btn btn-glass" onclick="resetDataAwal()" title="Kembalikan ke data contoh awal">↻ Reset Data Awal</button>
+            <button class="btn btn-amber" onclick="goToNewForm()">+ Buat Peminjaman Baru</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="tabs-bar">
+            <button class="tab-btn active" data-tab="monitoring" onclick="switchTab('monitoring')">📊 Monitoring &amp; Kontrol Pengembalian</button>
+            <button class="tab-btn" data-tab="generator" onclick="switchTab('generator')">📝 Generator Form Peminjaman</button>
+            <button class="tab-btn" data-tab="template" onclick="switchTab('template')">📱 Template Reminder WA / Email</button>
+        </div>
+
+        <!-- TAB 1: MONITORING -->
+        <section id="tab-monitoring" class="tab-panel active">
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-label">Total Peminjaman</div>
+                    <div class="kpi-val" id="kpi-total">0</div>
+                </div>
+                <div class="kpi-card warn">
+                    <div class="kpi-label">Belum Kembali</div>
+                    <div class="kpi-val" id="kpi-belum">0</div>
+                </div>
+                <div class="kpi-card ok">
+                    <div class="kpi-label">Sudah Kembali</div>
+                    <div class="kpi-val" id="kpi-sudah">0</div>
+                </div>
+                <div class="kpi-card bad">
+                    <div class="kpi-label">Dibatalkan</div>
+                    <div class="kpi-val" id="kpi-batal">0</div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="filters">
+                    <input type="text" id="search-input" placeholder="Cari nama, NIM, ID, barang/ruang, kegiatan, atau catatan..." oninput="renderTable(1)">
+                    <select id="filter-jenis" onchange="renderTable(1)">
+                        <option value="">Semua Jenis</option>
+                        <option value="Multimedia">Multimedia</option>
+                        <option value="Non Multimedia">Non Multimedia</option>
+                        <option value="Ruang">Ruang</option>
+                    </select>
+                    <select id="filter-status" onchange="renderTable(1)">
+                        <option value="">Semua Status</option>
+                        <option value="Belum Kembali">Belum Kembali</option>
+                        <option value="Sudah Kembali">Sudah Kembali</option>
+                        <option value="Dibatalkan">Dibatalkan</option>
+                    </select>
+                    <select id="sort-order" onchange="renderTable(1)" title="Atur urutan tampil data">
+                        <option value="newest" selected>Urutkan: Terbaru → Terlama</option>
+                        <option value="oldest">Urutkan: Terlama → Terbaru</option>
+                        <option value="sheet">Sesuai Urutan G-Sheet</option>
+                    </select>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID &amp; Cap Waktu</th>
+                                <th>Mahasiswa</th>
+                                <th>Jenis &amp; PIC</th>
+                                <th>Aset / Barang / Ruang</th>
+                                <th>Kegiatan &amp; Jadwal</th>
+                                <th>Status &amp; Catatan</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body"></tbody>
+                    </table>
+                </div>
+
+                <div class="pagination">
+                    <div id="page-info">Menampilkan 0 data</div>
+                    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                        <label for="page-size-select" style="font-size:0.82rem; color:#475569; font-weight:600;">Tampilkan:</label>
+                        <select id="page-size-select" onchange="changePageSize(this.value)" style="padding:5px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.8rem; background:#fff; color:#1e293b;">
+                            <option value="10">10 / hal</option>
+                            <option value="20" selected>20 / hal</option>
+                            <option value="50">50 / hal</option>
+                            <option value="100">100 / hal</option>
+                            <option value="all">View All</option>
+                        </select>
+                        <button class="btn btn-outline btn-sm" id="prev-btn" onclick="changePage(-1)">← Prev</button>
+                        <button class="btn btn-outline btn-sm" id="next-btn" onclick="changePage(1)">Next →</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: GENERATOR FORM -->
+        <section id="tab-generator" class="tab-panel">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 id="form-heading">Generator Pengajuan Peminjaman Sarpras DTETI</h2>
+                    <p>Isi data di bawah untuk mencatat peminjaman baru langsung ke dashboard pemantauan staf. Data otomatis tersimpan di browser Anda &amp; disinkronkan ke Google Sheets jika terhubung.</p>
+                </div>
+
+                <form id="peminjaman-form" onsubmit="handleSubmitForm(event)">
+                    <input type="hidden" id="edit-index" value="-1">
+
+                    <div class="form-grid-4">
+                        <div class="form-group">
+                            <label>Nama Mahasiswa *</label>
+                            <input type="text" id="f-nama" placeholder="Contoh: Budi Santoso" required>
+                        </div>
+                        <div class="form-group">
+                            <label>NIM *</label>
+                            <input type="text" id="f-nim" placeholder="Contoh: 22/123456/TK/12345" required>
+                        </div>
+                        <div class="form-group">
+                            <label>No. WhatsApp Aktif *</label>
+                            <input type="text" id="f-wa" placeholder="Contoh: 081234567890" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email Aktif</label>
+                            <input type="email" id="f-email" placeholder="nama@mail.ugm.ac.id">
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label>Jenis Peminjaman Aset *</label>
+                            <select id="f-jenis" required>
+                                <option value="Multimedia">Multimedia (Videografi, dll) — Pak Bowo (TU Akademik Lt. 2)</option>
+                                <option value="Non Multimedia">Non Multimedia (Kabel, Kursi, dll) — Pak Murdiman (TU Akademik Lt. 2)</option>
+                                <option value="Ruang">Ruang (Kelas, Sidang, dll) — Ibu Cece (TU Akademik Lt. 1)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Dilaksanakan di Weekend (Sabtu/Minggu)? *</label>
+                            <select id="f-weekend" required>
+                                <option value="Tidak">Tidak (Hari Kerja)</option>
+                                <option value="Ya">Ya (Weekend / Sabtu-Minggu)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Aset / Barang (merek/seri/jumlah) atau Nama Ruangan *</label>
+                        <textarea id="f-barang" rows="4" placeholder="Contoh:&#10;Kamera Sony A6600 (1)&#10;Tripod Kamera (1)&#10;Mic Saramonic (2)" required></textarea>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label>Untuk Mendukung Kegiatan Apa? *</label>
+                            <input type="text" id="f-kegiatan" placeholder="Contoh: Find IT / Closing KMTETI" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Tanggal Mulai Pinjam &amp; Rencana Kembali *</label>
+                            <input type="text" id="f-jadwal" placeholder="Contoh: Senin 21 Des 2026 08:00 - Selasa 22 Des 2026 16:00" required>
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label>Status Peminjaman</label>
+                            <select id="f-status">
+                                <option value="Belum Kembali">Belum Kembali</option>
+                                <option value="Sudah Kembali">Sudah Kembali</option>
+                                <option value="Dibatalkan">Dibatalkan</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Catatan Staf</label>
+                            <input type="text" id="f-catatan" placeholder="Opsional: kondisi barang, keterangan pengembalian, dll">
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline" onclick="openResetFormModal()">Kosongkan Form</button>
+                        <button type="submit" class="btn btn-primary" id="btn-submit-form">Simpan ke Dashboard &amp; Local Storage</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- TAB 3: TEMPLATE REMINDER -->
+        <section id="tab-template" class="tab-panel">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>Template Reminder Pengembalian (WhatsApp / Email)</h2>
+                    <p>Pilih dan salin template pesan berikut untuk mengingatkan mahasiswa terkait pengembalian aset atau penggunaan ruangan.</p>
+                </div>
+                <div class="template-grid">
+                    <div class="template-card">
+                        <h3>1. Reminder H-1 / Jatuh Tempo (WA)</h3>
+                        <textarea class="template-box" id="tpl-1">Assalamu'alaikum / Selamat pagi, [NAMA] ([NIM]).
+Kami dari Bagian Sarpras DTETI FT UGM ingin mengingatkan bahwa jadwal pengembalian peminjaman:
+• Aset/Ruang: [BARANG]
+• Kegiatan: [KEGIATAN]
+• Jadwal: [JADWAL]
+
+Mohon untuk segera mengembalikan sesuai jadwal kepada [PIC]. Terima kasih.</textarea>
+                        <button class="btn btn-primary btn-sm" onclick="copyText('tpl-1')">📋 Salin Template</button>
+                    </div>
+                    <div class="template-card">
+                        <h3>2. Reminder Keterlambatan (WA)</h3>
+                        <textarea class="template-box" id="tpl-2">Selamat siang, [NAMA] ([NIM]).
+Berdasarkan catatan monitoring Sarpras DTETI, peminjaman berikut sudah melewati jadwal pengembalian:
+• Aset/Ruang: [BARANG]
+• Jadwal Kembali: [JADWAL]
+
+Mohon konfirmasi dan segera dikembalikan ke [PIC] hari ini. Terima kasih atas kerja samanya.</textarea>
+                        <button class="btn btn-primary btn-sm" onclick="copyText('tpl-2')">📋 Salin Template</button>
+                    </div>
+                    <div class="template-card">
+                        <h3>3. Konfirmasi Pengembalian Selesai</h3>
+                        <textarea class="template-box" id="tpl-3">Terima kasih, [NAMA].
+Pengembalian peminjaman sarpras DTETI berikut telah kami terima dalam kondisi baik:
+• Aset/Ruang: [BARANG]
+• Kegiatan: [KEGIATAN]
+
+Status peminjaman Anda telah kami perbarui menjadi SUDAH KEMBALI. Salam, Sarpras DTETI FT UGM.</textarea>
+                        <button class="btn btn-primary btn-sm" onclick="copyText('tpl-3')">📋 Salin Template</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const STORAGE_KEY = "dteti_sarpras_records_v24";
+        let pageSize = 20; // default 20 data per halaman, atau "all"
+        let currentPage = 1;
+        let allRecords = [];
+
+        const initialSampleData = [
+            {
+                id: "DTETI-001",
+                capWaktu: "2026-12-18 08:00",
+                nama: "Budi Santoso",
+                nim: "22/123456/TK/12345",
+                wa: "081234567890",
+                waLink: "6281234567890",
+                email: "budi.s@mail.ugm.ac.id",
+                jenis: "Multimedia",
+                pic: "Pak Bowo (TU Akademik Lt. 2)",
+                barang: "Kamera Sony A6600 (1)\nTripod Kamera (1)\nMic Saramonic (2)",
+                kegiatan: "Find IT / Closing KMTETI",
+                weekend: "Tidak",
+                jadwal: "Senin 21 Des 2026 08:00 - Selasa 22 Des 2026 16:00",
+                catatan: "",
+                status: "Belum Kembali"
+            },
+            {
+                id: "DTETI-002",
+                capWaktu: "2026-12-17 10:15",
+                nama: "Siti Aminah",
+                nim: "23/512345/TK/56789",
+                wa: "085678901234",
+                waLink: "6285678901234",
+                email: "siti.a@mail.ugm.ac.id",
+                jenis: "Ruang",
+                pic: "Ibu Cece (TU Akademik Lt. 1)",
+                barang: "Ruang E6",
+                kegiatan: "Diskusi Tugas Akhir",
+                weekend: "Tidak",
+                jadwal: "17 Des 2026 13:00 - 17 Des 2026 16:00",
+                catatan: "Sudah selesai dan kunci sudah dikembalikan",
+                status: "Sudah Kembali"
+            }
+        ];
+
+        function showToast(msg) {
+            const el = document.getElementById("toast");
+            el.textContent = msg;
+            el.classList.add("show");
+            setTimeout(() => el.classList.remove("show"), 3200);
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll(".tab-btn").forEach(btn => {
+                btn.classList.toggle("active", btn.dataset.tab === tabId);
+            });
+            document.querySelectorAll(".tab-panel").forEach(panel => {
+                panel.classList.toggle("active", panel.id === "tab-" + tabId);
+            });
+        }
+
+        function goToNewForm() {
+            resetForm();
+            switchTab("generator");
+            document.getElementById("f-nama").focus();
+        }
+
+        function normalizeWaLink(waRaw) {
+            const digits = String(waRaw || "").replace(/\D/g, "");
+            if (!digits) return "";
+            if (digits.startsWith("0")) return "62" + digits.slice(1);
+            if (digits.startsWith("8")) return "62" + digits;
+            return digits;
+        }
+
+        function getPicByJenis(jenis) {
+            const j = String(jenis || "").toLowerCase();
+            if (j.includes("multimedia") && !j.includes("non")) return "Pak Bowo (TU Akademik Lt. 2)";
+            if (j.includes("ruang")) return "Ibu Cece (TU Akademik Lt. 1)";
+            if (j.includes("non")) return "Pak Murdiman (TU Akademik Lt. 2)";
+            return "Staf Aset DTETI";
+        }
+
+        function normalizeJenis(raw) {
+            const j = String(raw || "").toLowerCase();
+            if (j.includes("non")) return "Non Multimedia";
+            if (j.includes("multimedia")) return "Multimedia";
+            if (j.includes("ruang")) return "Ruang";
+            return raw ? String(raw).trim() : "Non Multimedia";
+        }
+
+        function pickField(row, keys) {
+            for (const k of keys) {
+                if (row[k] !== undefined && row[k] !== null && String(row[k]).trim() !== "") {
+                    return String(row[k]).trim();
+                }
+            }
+            return "";
+        }
+
+        function loadFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        allRecords = parsed;
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn("Gagal membaca localStorage:", e);
+            }
+            allRecords = JSON.parse(JSON.stringify(initialSampleData));
+            saveToStorage();
+        }
+
+        function saveToStorage() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(allRecords));
+        }
+
+        function manualSaveLocal() {
+            try {
+                saveToStorage();
+                showToast(`Berhasil! ${allRecords.length} data tersimpan ke Local Storage browser.`);
+            } catch (e) {
+                alert("Gagal menyimpan ke Local Storage: " + e.message);
+            }
+        }
+
+        function resetDataAwal() {
+            if (!confirm("Kembalikan seluruh data ke data contoh awal? Data saat ini akan diganti.")) return;
+            allRecords = JSON.parse(JSON.stringify(initialSampleData));
+            saveToStorage();
+            updateKPI();
+            renderTable(1);
+            showToast("Data berhasil direset ke data awal.");
+        }
+
+        function updateKPI() {
+            document.getElementById("kpi-total").textContent = allRecords.length;
+            document.getElementById("kpi-belum").textContent = allRecords.filter(r => r.status === "Belum Kembali").length;
+            document.getElementById("kpi-sudah").textContent = allRecords.filter(r => r.status === "Sudah Kembali").length;
+            document.getElementById("kpi-batal").textContent = allRecords.filter(r => r.status === "Dibatalkan").length;
+        }
+
+        function parseCapWaktu(str) {
+            if (!str) return 0;
+            const s = String(str).trim();
+            // Format Indonesia / G-Sheet: DD/MM/YYYY HH:mm:ss atau DD/MM/YYYY
+            let m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+            if (m) {
+                return new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)).getTime();
+            }
+            // Format ISO: YYYY-MM-DD HH:mm:ss atau YYYY-MM-DDTHH:mm:ss
+            const t = Date.parse(s);
+            return isNaN(t) ? 0 : t;
+        }
+
+        function getFiltered() {
+            const q = document.getElementById("search-input").value.toLowerCase().trim();
+            const jenis = document.getElementById("filter-jenis").value;
+            const status = document.getElementById("filter-status").value;
+            const sortEl = document.getElementById("sort-order");
+            const sortOrder = sortEl ? sortEl.value : "newest";
+
+            const list = allRecords.filter(r => {
+                if (jenis && r.jenis !== jenis) return false;
+                if (status && r.status !== status) return false;
+                if (q) {
+                    const hay = `${r.id} ${r.nama} ${r.nim} ${r.barang} ${r.kegiatan} ${r.pic} ${r.catatan} ${r.jadwal}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            if (sortOrder === "newest") {
+                list.sort((a, b) => parseCapWaktu(b.capWaktu) - parseCapWaktu(a.capWaktu));
+            } else if (sortOrder === "oldest") {
+                list.sort((a, b) => parseCapWaktu(a.capWaktu) - parseCapWaktu(b.capWaktu));
+            }
+            // jika sortOrder === "sheet", biarkan sesuai urutan asli dari Google Sheets
+            return list;
+        }
+
+        function changePageSize(val) {
+            pageSize = val === "all" ? "all" : parseInt(val, 10) || 20;
+            renderTable(1);
+        }
+
+        function renderTable(page = 1) {
+            currentPage = page;
+            const filtered = getFiltered();
+            const isAll = pageSize === "all";
+            const totalPages = isAll ? 1 : Math.max(1, Math.ceil(filtered.length / pageSize));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            const start = isAll ? 0 : (currentPage - 1) * pageSize;
+            const slice = isAll ? filtered : filtered.slice(start, start + pageSize);
+            const tbody = document.getElementById("table-body");
+
+            if (!slice.length) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#64748b;padding:28px;">Tidak ada data yang ditemukan.</td></tr>`;
+            } else {
+                tbody.innerHTML = slice.map(r => {
+                    const idx = allRecords.indexOf(r);
+                    const badgeClass = r.status === "Sudah Kembali" ? "badge-ok" : (r.status === "Dibatalkan" ? "badge-bad" : "badge-warn");
+                    const waHtml = r.waLink
+                        ? `<br><a class="wa-link" href="https://wa.me/${r.waLink}" target="_blank">WA: ${r.wa}</a>`
+                        : (r.wa ? `<br><small>${r.wa}</small>` : "");
+                    const weekendBadge = r.weekend === "Ya"
+                        ? `<br><span class="badge badge-info" style="margin-top:4px;">Weekend</span>`
+                        : "";
+                    return `
+                        <tr>
+                            <td><strong>${r.id}</strong><br><small style="color:#64748b">${r.capWaktu || "-"}</small></td>
+                            <td><strong>${r.nama}</strong><br><small>${r.nim || "-"}</small>${waHtml}</td>
+                            <td><strong>${r.jenis}</strong><br><small style="color:#64748b">${r.pic || getPicByJenis(r.jenis)}</small></td>
+                            <td class="pre-line">${r.barang || "-"}</td>
+                            <td><strong>${r.kegiatan || "-"}</strong><br><small class="pre-line" style="color:#475569">${r.jadwal || "-"}</small>${weekendBadge}</td>
+                            <td><span class="badge ${badgeClass}">${r.status}</span>${r.catatan ? `<br><small style="color:#475569">${r.catatan}</small>` : ""}</td>
+                            <td style="white-space:nowrap;">
+                                <button class="btn btn-outline btn-sm" onclick="editRecord(${idx})">Edit</button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteRecord(${idx})">Hapus</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join("");
+            }
+
+            if (isAll) {
+                document.getElementById("page-info").textContent =
+                    `Menampilkan semua ${filtered.length} data`;
+            } else {
+                document.getElementById("page-info").textContent =
+                    `Menampilkan ${filtered.length ? start + 1 : 0}–${Math.min(start + pageSize, filtered.length)} dari ${filtered.length} data (Hal. ${currentPage}/${totalPages})`;
+            }
+            document.getElementById("prev-btn").disabled = isAll || currentPage <= 1;
+            document.getElementById("next-btn").disabled = isAll || currentPage >= totalPages;
+        }
+
+        function changePage(delta) {
+            renderTable(currentPage + delta);
+        }
+
+        function resetForm() {
+            document.getElementById("peminjaman-form").reset();
+            document.getElementById("edit-index").value = "-1";
+            document.getElementById("form-heading").textContent = "Generator Pengajuan Peminjaman Sarpras DTETI";
+            document.getElementById("btn-submit-form").textContent = "Simpan ke Dashboard & Local Storage";
+        }
+
+        function openResetFormModal() {
+            document.getElementById("reset-form-modal").style.display = "flex";
+        }
+
+        function closeResetFormModal() {
+            document.getElementById("reset-form-modal").style.display = "none";
+        }
+
+        function confirmResetForm() {
+            resetForm();
+            closeResetFormModal();
+            showToast("Form berhasil dikosongkan.");
+        }
+
+        function editRecord(idx) {
+            const r = allRecords[idx];
+            if (!r) return;
+            document.getElementById("edit-index").value = idx;
+            document.getElementById("f-nama").value = r.nama || "";
+            document.getElementById("f-nim").value = r.nim || "";
+            document.getElementById("f-wa").value = r.wa || "";
+            document.getElementById("f-email").value = r.email || "";
+            document.getElementById("f-jenis").value = normalizeJenis(r.jenis);
+            document.getElementById("f-weekend").value = r.weekend === "Ya" ? "Ya" : "Tidak";
+            document.getElementById("f-barang").value = r.barang || "";
+            document.getElementById("f-kegiatan").value = r.kegiatan || "";
+            document.getElementById("f-jadwal").value = r.jadwal || "";
+            document.getElementById("f-status").value = r.status || "Belum Kembali";
+            document.getElementById("f-catatan").value = r.catatan || "";
+            document.getElementById("form-heading").textContent = `Edit Data Peminjaman (${r.id})`;
+            document.getElementById("btn-submit-form").textContent = "Update Data & Simpan Lokal";
+            switchTab("generator");
+        }
+
+        function handleSubmitForm(e) {
+            e.preventDefault();
+            const idx = parseInt(document.getElementById("edit-index").value, 10);
+            const wa = document.getElementById("f-wa").value.trim();
+            const jenis = document.getElementById("f-jenis").value;
+
+            const record = {
+                id: idx >= 0 ? allRecords[idx].id : `DTETI-${String(allRecords.length + 1).padStart(3, "0")}`,
+                capWaktu: idx >= 0 ? allRecords[idx].capWaktu : new Date().toISOString().slice(0, 16).replace("T", " "),
+                nama: document.getElementById("f-nama").value.trim(),
+                nim: document.getElementById("f-nim").value.trim(),
+                wa,
+                waLink: normalizeWaLink(wa),
+                email: document.getElementById("f-email").value.trim(),
+                jenis,
+                pic: getPicByJenis(jenis),
+                weekend: document.getElementById("f-weekend").value,
+                barang: document.getElementById("f-barang").value.trim(),
+                kegiatan: document.getElementById("f-kegiatan").value.trim(),
+                jadwal: document.getElementById("f-jadwal").value.trim(),
+                status: document.getElementById("f-status").value,
+                catatan: document.getElementById("f-catatan").value.trim()
+            };
+
+            if (idx >= 0) {
+                // PENTING: Pertahankan nomor baris asli Google Sheets saat edit
+                record._rowNumber = allRecords[idx]._rowNumber;
+                allRecords[idx] = record;
+                showToast(`Data ${record.id} berhasil diperbarui!`);
+            } else {
+                allRecords.unshift(record);
+                showToast(`Peminjaman baru (${record.id}) berhasil disimpan!`);
+            }
+
+            saveToStorage();
+            // Kirim perubahan (add / update) ke Google Sheets jika GAS_URL aktif
+            pushRecordToSheet(idx >= 0 ? "update" : "add", record);
+
+            updateKPI();
+            renderTable(1);
+            resetForm();
+            switchTab("monitoring");
+        }
+
+        let pendingDeleteIdx = -1;
+
+        function deleteRecord(idx) {
+            const r = allRecords[idx];
+            if (!r) return;
+            pendingDeleteIdx = idx;
+            document.getElementById("delete-target-info").textContent =
+                `${r.id} — ${r.nama} (${r.barang || r.jenis})`;
+            const inputEl = document.getElementById("delete-confirm-input");
+            inputEl.value = "";
+            document.getElementById("btn-confirm-delete").disabled = true;
+            document.getElementById("delete-modal").style.display = "flex";
+            setTimeout(() => inputEl.focus(), 50);
+        }
+
+        function closeDeleteModal() {
+            pendingDeleteIdx = -1;
+            document.getElementById("delete-modal").style.display = "none";
+        }
+
+        function checkDeleteInput() {
+            const val = document.getElementById("delete-confirm-input").value.trim().toUpperCase();
+            document.getElementById("btn-confirm-delete").disabled = (val !== "HAPUS");
+        }
+
+        function confirmDeleteRecord() {
+            if (pendingDeleteIdx < 0) return;
+            const r = allRecords[pendingDeleteIdx];
+            if (!r) { closeDeleteModal(); return; }
+            pushRecordToSheet("delete", r);
+            allRecords.splice(pendingDeleteIdx, 1);
+            saveToStorage();
+            updateKPI();
+            renderTable(currentPage);
+            closeDeleteModal();
+            showToast(`Data ${r.id} berhasil dihapus.`);
+        }
+
+        /* EXPORT CSV */
+        function exportCSV() {
+            const headers = ["ID", "Cap Waktu", "Nama", "NIM", "No WA", "Email", "Jenis", "PIC", "Barang/Ruang", "Kegiatan", "Weekend", "Jadwal", "Status", "Catatan Staf"];
+            const esc = v => `"${String(v || "").replace(/\r?\n/g, " | ").replace(/"/g, '""')}"`;
+            const lines = [headers.join(",")];
+            allRecords.forEach(r => {
+                lines.push([r.id, r.capWaktu, r.nama, r.nim, r.wa, r.email, r.jenis, r.pic, r.barang, r.kegiatan, r.weekend, r.jadwal, r.status, r.catatan].map(esc).join(","));
+            });
+            const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+            downloadBlob(blob, `Rekap_Peminjaman_Sarpras_DTETI_${todayStr()}.csv`);
+            showToast("File CSV berhasil diunduh.");
+        }
+
+        /* EXPORT JSON */
+        function exportJSON() {
+            const payload = JSON.stringify(allRecords, null, 2);
+            const blob = new Blob([payload], { type: "application/json;charset=utf-8;" });
+            downloadBlob(blob, `Backup_Sarpras_DTETI_${todayStr()}.json`);
+            showToast(`Backup JSON (${allRecords.length} data) berhasil diunduh.`);
+        }
+
+        /* IMPORT JSON */
+        function handleImportJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.data) ? parsed.data : null);
+                    if (!arr || !arr.length) {
+                        alert("Format JSON tidak valid atau tidak berisi array data.");
+                        return;
+                    }
+                    const merge = confirm(
+                        `Ditemukan ${arr.length} data dari "${file.name}".\n\n` +
+                        `• Klik OK untuk MENGGABUNGKAN dengan data yang ada.\n` +
+                        `• Klik Batal untuk MENGGANTI seluruh data saat ini.`
+                    );
+                    if (merge) {
+                        allRecords = allRecords.concat(arr);
+                    } else {
+                        allRecords = arr;
+                    }
+                    saveToStorage();
+                    updateKPI();
+                    renderTable(1);
+                    showToast(`${arr.length} data JSON berhasil diimpor!`);
+                } catch (err) {
+                    console.error(err);
+                    alert("Gagal membaca file JSON. Pastikan file backup valid.");
+                } finally {
+                    event.target.value = "";
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        /* IMPORT EXCEL (.xlsx, .xls, .csv) */
+        function handleImportExcel(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (typeof XLSX === "undefined") {
+                alert("Library SheetJS belum termuat. Pastikan perangkat terhubung ke internet.");
+                event.target.value = "";
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: "array" });
+                    const firstSheet = workbook.SheetNames[0];
+                    const rows = XLSX.utils.sheet_to_json(workbook.Sheets[firstSheet], { defval: "" });
+
+                    if (!rows.length) {
+                        showToast("File Excel kosong atau tidak memiliki baris data.");
+                        return;
+                    }
+
+                    const merge = confirm(
+                        `Ditemukan ${rows.length} baris data dari "${file.name}".\n\n` +
+                        `• Klik OK untuk MENGGABUNGKAN dengan data yang ada.\n` +
+                        `• Klik Batal untuk MENGGANTI seluruh data saat ini.`
+                    );
+
+                    const baseIndex = merge ? allRecords.length : 0;
+                    const imported = rows.map((row, idx) => {
+                        const rawJenis = pickField(row, ["Jenis", "Jenis Peminjaman", "Jenis Peminjaman Aset", "jenis"]);
+                        const jenis = normalizeJenis(rawJenis);
+                        const rawWa = pickField(row, ["No WA", "No. WA", "WhatsApp", "No. WhatsApp", "No. WhatsApp Aktif", "wa"]);
+                        const rawStatus = pickField(row, ["Status", "status"]);
+                        const rawCatatan = pickField(row, ["Catatan Staf", "Catatan", "catatan"]);
+
+                        let status = "Belum Kembali";
+                        if (rawStatus) {
+                            status = rawStatus;
+                        } else if (/selesai|sudah kembali/i.test(rawCatatan)) {
+                            status = "Sudah Kembali";
+                        } else if (/batal|tidak jadi|tidak terlayani/i.test(rawCatatan)) {
+                            status = "Dibatalkan";
+                        }
+
+                        const rawWeekend = pickField(row, ["Weekend", "Dilaksanakan di Weekend (Sabtu/Minggu)?", "weekend"]);
+                        const weekend = /^ya/i.test(rawWeekend) ? "Ya" : "Tidak";
+
+                        return {
+                            id: pickField(row, ["ID", "id"]) || `DTETI-${String(baseIndex + idx + 1).padStart(3, "0")}`,
+                            capWaktu: pickField(row, ["Cap Waktu", "Timestamp", "capWaktu"]) || new Date().toISOString().slice(0, 16).replace("T", " "),
+                            nama: pickField(row, ["Nama", "Nama Mahasiswa", "nama"]),
+                            nim: pickField(row, ["NIM", "nim"]),
+                            wa: rawWa,
+                            waLink: normalizeWaLink(rawWa),
+                            email: pickField(row, ["Email", "Email Address", "Email Aktif", "email"]),
+                            jenis,
+                            pic: pickField(row, ["PIC", "pic"]) || getPicByJenis(jenis),
+                            barang: pickField(row, ["Barang/Ruang", "Aset / Barang", "Aset/Ruang", "Aset / Barang (merek/seri/jumlah) atau Nama Ruangan", "barang"]).replace(/\s*\|\s*/g, "\n"),
+                            kegiatan: pickField(row, ["Kegiatan", "Untuk Mendukung Kegiatan Apa?", "kegiatan"]),
+                            weekend,
+                            jadwal: pickField(row, ["Jadwal", "Tanggal Mulai Pinjam & Rencana Kembali", "jadwal"]).replace(/\s*\|\s*/g, "\n"),
+                            catatan: rawCatatan,
+                            status
+                        };
+                    });
+
+                    if (merge) {
+                        allRecords = allRecords.concat(imported);
+                    } else {
+                        allRecords = imported;
+                    }
+
+                    saveToStorage();
+                    updateKPI();
+                    renderTable(1);
+                    showToast(`${imported.length} data dari Excel berhasil diimpor!`);
+                } catch (err) {
+                    console.error(err);
+                    alert("Gagal membaca file Excel. Pastikan format file valid (.xlsx, .xls, atau .csv).");
+                } finally {
+                    event.target.value = "";
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function downloadBlob(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function todayStr() {
+            return new Date().toISOString().slice(0, 10);
+        }
+
+        function copyText(id) {
+            const el = document.getElementById(id);
+            el.select();
+            document.execCommand("copy");
+            showToast("Template pesan berhasil disalin!");
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            loadFromStorage();
+            updateKPI();
+            renderTable(1);
+            // Otomatis sinkronisasi dari Google Sheets saat halaman baru dibuka (jika URL sudah disimpan)
+            if (GAS_URL && GAS_URL.includes("/exec")) {
+                autoSyncGas();
+            }
+        });
+
+        /* === SINKRONISASI GOOGLE APPS SCRIPT (DUA ARAH) === */
+        const GAS_URL_KEY = "DTETI_GAS_WEBAPP_URL";
+        // Opsional: jika ingin URL langsung tertanam permanen di file HTML, isi DEFAULT_GAS_URL di bawah ini:
+        const DEFAULT_GAS_URL = "";
+        let GAS_URL = localStorage.getItem(GAS_URL_KEY) || DEFAULT_GAS_URL;
+
+        const GSHEET_HEADERS = {
+            capWaktu: "Cap waktu",
+            nama: "Nama Mahasiswa",
+            nim: "NIM",
+            wa: "No. WA Aktif",
+            email: "Email Aktif",
+            jenis: "Jenis peminjaman aset",
+            barang: "Sebutkan apa saja yang mau dipinjam (spesifik nama/merek/seri/dll) / Nama ruang di lingkungan DTETI yang mau dipinjam",
+            kegiatan: "Dipinjam untuk mendukung kegiatan apa?",
+            weekend: "Apakah kegiatan tersebut dilaksanakan di waktu weekend (Sabtu/Minggu)?",
+            jadwal: "Sebutkan tanggal mulai pinjam dan rencana dikembalikan ke Staf Aset DTETI (sebutkan Hari apa, Tanggal berapa, Jam berapa)",
+            catatan: "Catatan Staf terkait (tuliskan di sini jika ada keluhan kepada peminjam, misal: mendadak, barang rusak, hilang, lama belum kembali, kotor, setting ruangan tidak kembali seperti semula, dll)"
+        };
+
+        function mapRowsFromSheet(rows) {
+            return rows.map((row, idx) => {
+                const jenisRaw = row[GSHEET_HEADERS.jenis] || "";
+                const waRaw = String(row[GSHEET_HEADERS.wa] || "");
+                const catatanRaw = String(row[GSHEET_HEADERS.catatan] || "");
+                const sudahSelesai = /selesai|kembali|lunas/i.test(catatanRaw);
+                const batal = /batal|cancel/i.test(catatanRaw);
+                const jenisNorm = normalizeJenis(jenisRaw);
+
+                return {
+                    _rowNumber: row._rowNumber,
+                    id: `DTETI-${String(idx + 1).padStart(3, "0")}`,
+                    capWaktu: String(row[GSHEET_HEADERS.capWaktu] || ""),
+                    nama: String(row[GSHEET_HEADERS.nama] || ""),
+                    nim: String(row[GSHEET_HEADERS.nim] || ""),
+                    wa: waRaw,
+                    waLink: normalizeWaLink(waRaw),
+                    email: String(row[GSHEET_HEADERS.email] || ""),
+                    jenis: jenisNorm,
+                    pic: getPicByJenis(jenisNorm),
+                    barang: String(row[GSHEET_HEADERS.barang] || ""),
+                    kegiatan: String(row[GSHEET_HEADERS.kegiatan] || ""),
+                    weekend: String(row[GSHEET_HEADERS.weekend] || ""),
+                    jadwal: String(row[GSHEET_HEADERS.jadwal] || ""),
+                    catatan: catatanRaw,
+                    status: batal ? "Dibatalkan" : (sudahSelesai ? "Sudah Kembali" : "Belum Kembali")
+                };
+            });
+        }
+
+        async function autoSyncGas() {
+            try {
+                const res = await fetch(GAS_URL);
+                const json = await res.json();
+                if (json.status === "ok" && Array.isArray(json.rows)) {
+                    allRecords = mapRowsFromSheet(json.rows);
+                    saveToStorage();
+                    updateKPI();
+                    renderTable(1);
+                    showToast(`Auto-sync berhasil: ${allRecords.length} data terbaru dari Google Sheets.`);
+                }
+            } catch (err) {
+                console.warn("Auto-sync G-Sheet gagal (menampilkan data lokal terakhir):", err);
+            }
+        }
+
+        function openGasModal() {
+            document.getElementById("gas-url-input").value = GAS_URL;
+            document.getElementById("gas-status").textContent = GAS_URL
+                ? "URL tersimpan. Klik 'Simpan & Tarik Data' untuk sinkronisasi."
+                : "Status: Belum ada URL /exec yang disimpan.";
+            document.getElementById("gas-modal").style.display = "flex";
+        }
+
+        function closeGasModal() {
+            document.getElementById("gas-modal").style.display = "none";
+        }
+
+        function clearGasUrl() {
+            GAS_URL = "";
+            localStorage.removeItem(GAS_URL_KEY);
+            document.getElementById("gas-url-input").value = "";
+            document.getElementById("gas-status").textContent = "URL dihapus. Dashboard kembali ke mode lokal.";
+            showToast("Koneksi Google Sheets diputus.");
+        }
+
+        async function saveAndSyncGas() {
+            const url = document.getElementById("gas-url-input").value.trim();
+            const statusEl = document.getElementById("gas-status");
+            if (!url || !url.includes("/exec")) {
+                statusEl.textContent = "⚠️ Pastikan URL valid dan berakhiran /exec";
+                return;
+            }
+            GAS_URL = url;
+            localStorage.setItem(GAS_URL_KEY, GAS_URL);
+            statusEl.textContent = "⏳ Menghubungi Google Sheets...";
+
+            try {
+                const res = await fetch(GAS_URL);
+                const json = await res.json();
+                if (json.status !== "ok") throw new Error(json.message || "Gagal membaca G-Sheet");
+
+                allRecords = mapRowsFromSheet(json.rows);
+                saveToStorage();
+                updateKPI();
+                renderTable(1);
+                statusEl.textContent = `✅ Terhubung! ${allRecords.length} baris berhasil ditarik.`;
+                showToast(`Sync berhasil: ${allRecords.length} data dari Google Sheets.`);
+            } catch (err) {
+                statusEl.textContent = "❌ Gagal: " + err.message;
+            }
+        }
+
+        function recordToSheetPayload(record) {
+            return {
+                [GSHEET_HEADERS.capWaktu]: record.capWaktu,
+                [GSHEET_HEADERS.nama]: record.nama,
+                [GSHEET_HEADERS.nim]: record.nim,
+                [GSHEET_HEADERS.wa]: record.wa,
+                [GSHEET_HEADERS.email]: record.email,
+                [GSHEET_HEADERS.jenis]: record.jenis,
+                [GSHEET_HEADERS.barang]: record.barang,
+                [GSHEET_HEADERS.kegiatan]: record.kegiatan,
+                [GSHEET_HEADERS.weekend]: record.weekend,
+                [GSHEET_HEADERS.jadwal]: record.jadwal,
+                [GSHEET_HEADERS.catatan]: record.catatan
+            };
+        }
+
+        async function pushRecordToSheet(action, record) {
+            if (!GAS_URL) return;
+            try {
+                const res = await fetch(GAS_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action,
+                        rowNumber: record._rowNumber,
+                        data: recordToSheetPayload(record)
+                    })
+                });
+                const json = await res.json();
+                if (json.status === "ok" && action === "add" && json.rowNumber) {
+                    record._rowNumber = json.rowNumber;
+                    saveToStorage();
+                }
+            } catch (err) {
+                console.warn("Gagal kirim ke G-Sheet:", err);
+                showToast("⚠️ Perubahan tersimpan lokal, tapi gagal sync ke G-Sheet.");
+            }
+        }
+    </script>
+
+    <!-- MODAL KONEKSI GOOGLE APPS SCRIPT -->
+    <div id="gas-modal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,.55); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+        <div style="background:#fff; border-radius:12px; max-width:540px; width:100%; padding:22px; box-shadow:0 20px 40px rgba(0,0,0,.22); font-family:inherit;">
+            <h3 style="margin:0 0 8px 0; color:#0f172a;">🔗 Koneksi Google Sheets (Apps Script)</h3>
+            <p style="font-size:0.86rem; color:#475569; margin:0 0 12px 0; line-height:1.45;">
+                Tempel <b>Web App URL</b> (berakhiran <code>/exec</code>) dari hasil Deploy Google Apps Script Anda. URL akan tersimpan otomatis di browser ini.
+            </p>
+            <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+                   style="width:100%; box-sizing:border-box; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:10px; font-size:0.86rem;">
+            <div id="gas-status" style="font-size:0.82rem; color:#475569; margin-bottom:16px; min-height:1.2em;">Status: Belum terhubung</div>
+            <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+                <button class="btn btn-outline btn-sm" onclick="closeGasModal()">Tutup</button>
+                <button class="btn btn-save btn-sm" onclick="saveAndSyncGas()">Simpan &amp; Tarik Data</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL KONFIRMASI HAPUS 2 LANGKAH -->
+    <div id="delete-modal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,.55); z-index:10000; align-items:center; justify-content:center; padding:16px;">
+        <div style="background:#fff; border-radius:12px; max-width:440px; width:100%; padding:22px; box-shadow:0 20px 40px rgba(0,0,0,.22); font-family:inherit;">
+            <h3 style="margin:0 0 8px 0; color:#991b1b;">⚠️ Konfirmasi Hapus Data</h3>
+            <p style="font-size:0.86rem; color:#475569; margin:0 0 10px 0; line-height:1.45;">
+                Anda akan menghapus data berikut secara permanen (termasuk di Google Sheets jika terhubung):
+            </p>
+            <div id="delete-target-info" style="background:#fef2f2; border:1px solid #fecaca; color:#7f1d1d; padding:10px 12px; border-radius:8px; font-size:0.85rem; font-weight:600; margin-bottom:14px;"></div>
+            <p style="font-size:0.84rem; color:#334155; margin:0 0 8px 0;">
+                Ketik <b>HAPUS</b> di bawah ini untuk mengaktifkan tombol hapus:
+            </p>
+            <input type="text" id="delete-confirm-input" placeholder="Ketik HAPUS" oninput="checkDeleteInput()"
+                   style="width:100%; box-sizing:border-box; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:16px; font-size:0.88rem; text-transform:uppercase;">
+            <div style="display:flex; gap:8px; justify-content:flex-end;">
+                <button class="btn btn-outline btn-sm" onclick="closeDeleteModal()">Batal</button>
+                <button class="btn btn-danger btn-sm" id="btn-confirm-delete" onclick="confirmDeleteRecord()" disabled>Hapus Permanen</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL KONFIRMASI KOSONGKAN FORM 2 LANGKAH -->
+    <div id="reset-form-modal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,.55); z-index:10000; align-items:center; justify-content:center; padding:16px;">
+        <div style="background:#fff; border-radius:12px; max-width:420px; width:100%; padding:22px; box-shadow:0 20px 40px rgba(0,0,0,.22); font-family:inherit;">
+            <h3 style="margin:0 0 8px 0; color:#b45309;">⚠️ Kosongkan Form?</h3>
+            <p style="font-size:0.86rem; color:#475569; margin:0 0 18px 0; line-height:1.45;">
+                Semua isian yang belum disimpan di form ini akan dihapus. Yakin ingin mengosongkan form?
+            </p>
+            <div style="display:flex; gap:8px; justify-content:flex-end;">
+                <button class="btn btn-outline btn-sm" onclick="closeResetFormModal()">Batal</button>
+                <button class="btn btn-amber btn-sm" onclick="confirmResetForm()">Ya, Kosongkan</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
