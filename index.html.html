@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Form Peminjaman Sarpras DTETI FT UGM</title>
+    <style>
+        :root {
+            --navy: #0e3d6e;
+            --navy-dark: #092c50;
+            --navy-light: #1e5693;
+            --amber: #f59e0b;
+            --amber-light: #fef3c7;
+            --bg: #f0f4f8;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #cbd5e1;
+            --border-light: #e2e8f0;
+            --success: #10b981;
+            --success-bg: #d1fae5;
+            --danger: #ef4444;
+            --danger-bg: #fee2e2;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html, body {
+            overflow-x: hidden;
+            width: 100%;
+        }
+        body {
+            background: linear-gradient(180deg, #e0ebf5 0%, #f1f5f9 35%, #f8fafc 100%);
+            color: var(--text);
+            min-height: 100vh;
+            padding-bottom: 60px;
+        }
+        .hero {
+            background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 60%, var(--navy-light) 100%);
+            color: #fff;
+            padding: 36px 20px 64px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::after {
+            content: "";
+            position: absolute;
+            width: 420px;
+            height: 420px;
+            background: rgba(245, 158, 11, 0.14);
+            border-radius: 50%;
+            top: -160px;
+            right: -120px;
+            pointer-events: none;
+        }
+        .hero-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            margin-bottom: 12px;
+        }
+        .hero h1 {
+            font-size: 1.85rem;
+            font-weight: 800;
+            letter-spacing: -0.4px;
+            margin-bottom: 8px;
+        }
+        .hero p {
+            font-size: 0.96rem;
+            color: #dbeafe;
+            max-width: 620px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+        .container {
+            max-width: 920px;
+            margin: -38px auto 0;
+            padding: 0 16px;
+            position: relative;
+            z-index: 2;
+        }
+        .sync-bar {
+            background: #fff;
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+            margin-bottom: 18px;
+            font-size: 0.84rem;
+        }
+        .sync-dot {
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            margin-right: 6px;
+            flex-shrink: 0;
+        }
+        .dot-ok { background: var(--success); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2); }
+        .dot-warn { background: var(--amber); box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25); }
+        #conn-status {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 2px;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 24px 26px;
+            box-shadow: 0 8px 26px rgba(15, 23, 42, 0.06);
+            margin-bottom: 18px;
+        }
+        .section-title {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+        .step-num {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: var(--navy);
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.88rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        .section-title h2 { font-size: 1.08rem; color: var(--navy-dark); font-weight: 700; }
+        .section-title p { font-size: 0.82rem; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+        .form-group label { font-size: 0.84rem; font-weight: 700; color: #334155; }
+        .req { color: var(--danger); }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            min-width: 0;
+            padding: 11px 13px;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            font-size: 16px;
+            color: var(--text);
+            background: #fff;
+            transition: all 0.15s ease;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--navy);
+            box-shadow: 0 0 0 3px rgba(14, 61, 110, 0.12);
+        }
+        .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+        .cat-card {
+            border: 2px solid var(--border-light);
+            border-radius: 12px;
+            padding: 14px 10px;
+            cursor: pointer;
+            background: #f8fafc;
+            transition: all 0.18s ease;
+            text-align: center;
+            user-select: none;
+        }
+        .cat-card:hover { border-color: #93c5fd; background: #eff6ff; }
+        .cat-card.active {
+            border-color: var(--navy);
+            background: #eff6ff;
+            box-shadow: 0 4px 12px rgba(14, 61, 110, 0.12);
+        }
+        .cat-icon { font-size: 1.6rem; margin-bottom: 6px; }
+        .cat-card h3 { font-size: 0.9rem; color: var(--navy-dark); margin-bottom: 3px; }
+        .cat-card span { font-size: 0.74rem; color: var(--muted); display: block; line-height: 1.3; }
+        .picker-box {
+            background: #f8fafc;
+            border: 1.5px solid var(--border-light);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 8px;
+        }
+        .picker-row { display: grid; grid-template-columns: 1fr 90px auto; gap: 10px; align-items: end; }
+        .selected-list { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+        .selected-empty {
+            text-align: center;
+            padding: 16px;
+            color: var(--muted);
+            font-size: 0.84rem;
+            border: 1.5px dashed var(--border);
+            border-radius: 10px;
+            background: #fff;
+            line-height: 1.4;
+        }
+        .selected-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: #fff;
+            border: 1px solid var(--border-light);
+            border-left: 4px solid var(--navy);
+            border-radius: 10px;
+            padding: 10px 12px;
+        }
+        .item-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .item-emoji { font-size: 1.3rem; flex-shrink: 0; }
+        .item-name { font-weight: 700; font-size: 0.88rem; color: var(--navy-dark); word-break: break-word; }
+        .item-meta { font-size: 0.75rem; color: var(--muted); }
+        .item-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .qty-badge {
+            background: #e0f2fe;
+            color: #0369a1;
+            font-weight: 700;
+            font-size: 0.76rem;
+            padding: 4px 9px;
+            border-radius: 999px;
+        }
+        .btn {
+            border: 1px solid transparent;
+            border-radius: 9px;
+            padding: 10px 16px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-primary { background: var(--navy); color: #fff; }
+        .btn-primary:hover:not(:disabled) { background: var(--navy-dark); }
+        .btn-amber { background: var(--amber); color: #111827; }
+        .btn-amber:hover:not(:disabled) { background: #d97706; color: #fff; }
+        .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+        .btn-outline:hover:not(:disabled) { background: #f1f5f9; }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-danger:hover:not(:disabled) { background: #dc2626; }
+        .btn-danger-soft { background: var(--danger-bg); color: #991b1b; border-color: #fecaca; }
+        .btn-danger-soft:hover:not(:disabled) { background: var(--danger); color: #fff; }
+        .btn-sm { padding: 6px 11px; font-size: 0.78rem; }
+        .btn-lg { padding: 13px 24px; font-size: 0.96rem; }
+        .form-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; }
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.58);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            backdrop-filter: blur(2px);
+        }
+        .modal-box {
+            background: #fff;
+            border-radius: 14px;
+            max-width: 480px;
+            width: 100%;
+            padding: 22px;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.25);
+        }
+        .modal-box h3 { font-size: 1.08rem; margin-bottom: 8px; color: var(--navy-dark); }
+        .modal-box p { font-size: 0.86rem; color: #475569; line-height: 1.5; margin-bottom: 12px; }
+        .modal-highlight {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #7f1d1d;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            word-break: break-word;
+        }
+        .url-note {
+            background: #f1f5f9;
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 0.75rem;
+            color: #334155;
+            word-break: break-all;
+            margin-bottom: 10px;
+        }
+        .modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+        #success-view { display: none; text-align: center; padding: 36px 20px; }
+        .success-icon {
+            width: 66px;
+            height: 66px;
+            border-radius: 50%;
+            background: var(--success-bg);
+            color: var(--success);
+            font-size: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px;
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(10px);
+            background: #0f172a;
+            color: #fff;
+            padding: 11px 16px;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+            opacity: 0;
+            transition: all 0.22s ease;
+            pointer-events: none;
+            z-index: 10001;
+            max-width: 92vw;
+            text-align: center;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        @media (max-width: 720px) {
+            .grid-2, .cat-grid, .picker-row { grid-template-columns: 1fr; }
+            .card { padding: 18px 16px; border-radius: 14px; }
+            .hero { padding: 28px 16px 56px; }
+            .hero h1 { font-size: 1.45rem; }
+            .hero p { font-size: 0.88rem; }
+            .sync-bar { flex-direction: column; align-items: flex-start; }
+            .form-footer { flex-direction: column-reverse; align-items: stretch; }
+            .form-footer .btn { width: 100%; }
+            .picker-row .btn { width: 100%; }
+            .selected-item { flex-direction: column; align-items: flex-start; }
+            .item-actions { width: 100%; justify-content: space-between; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="hero">
+        <div class="hero-badge">DTETI • FAKULTAS TEKNIK UGM</div>
+        <h1>Form Peminjaman Sarpras DTETI</h1>
+        <p>Ajukan peminjaman peralatan multimedia, non-multimedia, atau ruangan dengan lebih cepat, visual, dan langsung terhubung ke rekap staf.</p>
+    </header>
+
+    <div class="container">
+        <div class="sync-bar">
+            <div id="conn-status">
+                <span class="sync-dot dot-ok"></span>
+                <span>Koneksi Google Sheets: <b>Terhubung (Siap Kirim)</b></span>
+            </div>
+            <button class="btn btn-outline btn-sm" type="button" onclick="openGasModal()">⚙️ Atur Koneksi</button>
+<a>Copas ke kolom Atur Koneksi: https://script.google.com/macros/s/AKfycbyFHsKgjUYYWTIV9676ck8ihwF6n8YjlS2cQct1Ou0OrUoFfWeIBeDWzQOGGLuseG1BFg/exec</a>
+        </div>
+
+        <form id="borrow-form" onsubmit="handleFormSubmit(event)">
+            <div class="card">
+                <div class="section-title">
+                    <div class="step-num">1</div>
+                    <div>
+                        <h2>Data Peminjam (Mahasiswa)</h2>
+                        <p>Pastikan nomor WhatsApp dan email aktif agar staf mudah menghubungi.</p>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="f-nama">Nama Lengkap Mahasiswa <span class="req">*</span></label>
+                        <input type="text" id="f-nama" placeholder="Contoh: Budi Santoso" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="f-nim">NIM <span class="req">*</span></label>
+                        <input type="text" id="f-nim" placeholder="Contoh: 22/123456/TK/12345" required>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="f-wa">No. WhatsApp Aktif <span class="req">*</span></label>
+                        <input type="tel" id="f-wa" placeholder="Contoh: 081234567890" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="f-email">Email Aktif UGM <span class="req">*</span></label>
+                        <input type="email" id="f-email" placeholder="Contoh: budi.s@mail.ugm.ac.id" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-title">
+                    <div class="step-num">2</div>
+                    <div>
+                        <h2>Pilih Jenis Aset &amp; Barang / Ruangan</h2>
+                        <p>Pilih kategori, lalu pilih barang dari dropdown di bawah dan klik <b>+ Tambah ke Daftar</b>.</p>
+                    </div>
+                </div>
+
+                <div class="cat-grid">
+                    <div class="cat-card active" data-cat="Multimedia" onclick="selectCategory('Multimedia')">
+                        <div class="cat-icon">🎥</div>
+                        <h3>Multimedia</h3>
+                        <span>PIC: Pak Bowo (TU Lt. 2)</span>
+                    </div>
+                    <div class="cat-card" data-cat="Non Multimedia" onclick="selectCategory('Non Multimedia')">
+                        <div class="cat-icon">🔌</div>
+                        <h3>Non Multimedia</h3>
+                        <span>PIC: Pak Murdiman (TU Lt. 2)</span>
+                    </div>
+                    <div class="cat-card" data-cat="Ruang" onclick="selectCategory('Ruang')">
+                        <div class="cat-icon">🏛️</div>
+                        <h3>Ruangan DTETI</h3>
+                        <span>PIC: Ibu Cece (TU Lt. 1)</span>
+                    </div>
+                </div>
+
+                <input type="hidden" id="f-jenis" value="Multimedia">
+
+                <div class="picker-box">
+                    <div class="picker-row">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="item-dropdown" id="dropdown-label">Pilih Barang Multimedia dari Daftar:</label>
+                            <select id="item-dropdown" onchange="toggleCustomInput()"></select>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="item-qty">Jumlah</label>
+                            <input type="number" id="item-qty" min="1" max="50" value="1">
+                        </div>
+                        <button type="button" class="btn btn-amber" onclick="addSelectedItem()" style="min-height:46px;">+ Tambah ke Daftar</button>
+                    </div>
+
+                    <div class="form-group" id="custom-item-wrap" style="display:none; margin-top:12px; margin-bottom:0;">
+                        <label for="custom-item-name">Sebutkan Nama / Merek / Seri Barang Lainnya:</label>
+                        <input type="text" id="custom-item-name" placeholder="Contoh: Kabel HDMI 10m / Lensa Sigma 30mm">
+                    </div>
+
+                    <div class="selected-list" id="selected-list">
+                        <div class="selected-empty">Belum ada barang/ruangan dipilih. Gunakan dropdown di atas untuk menambahkan.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-title">
+                    <div class="step-num">3</div>
+                    <div>
+                        <h2>Detail Kegiatan &amp; Jadwal Peminjaman</h2>
+                        <p>Isi nama kegiatan serta waktu mulai pinjam hingga rencana pengembalian.</p>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="f-kegiatan">Untuk Mendukung Kegiatan Apa? <span class="req">*</span></label>
+                        <input type="text" id="f-kegiatan" placeholder="Contoh: Find IT / Closing KMTETI / Sidang TA" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="f-weekend">Dilaksanakan saat Weekend (Sabtu/Minggu)? <span class="req">*</span></label>
+                        <select id="f-weekend" required>
+                            <option value="Tidak">Tidak (Hari Kerja Senin–Jumat)</option>
+                            <option value="Ya">Ya (Weekend / Sabtu–Minggu)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="f-mulai">Mulai Pinjam (Tanggal &amp; Jam) <span class="req">*</span></label>
+                        <input type="datetime-local" id="f-mulai" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="f-kembali">Rencana Kembali (Tanggal &amp; Jam) <span class="req">*</span></label>
+                        <input type="datetime-local" id="f-kembali" required>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label for="f-catatan-mhs">Catatan Tambahan Mahasiswa (Opsional)</label>
+                    <input type="text" id="f-catatan-mhs" placeholder="Misal: Akan diambil oleh perwakilan panitia a.n. ...">
+                </div>
+            </div>
+
+            <div class="form-footer">
+                <button type="button" class="btn btn-danger-soft" onclick="openResetModal()">🗑️ Kosongkan Semua Isian</button>
+                <button type="submit" class="btn btn-primary btn-lg" id="btn-submit">🚀 Kirim Pengajuan Peminjaman</button>
+            </div>
+        </form>
+
+        <div class="card" id="success-view">
+            <div class="success-icon">✓</div>
+            <h2 style="color:var(--navy-dark); margin-bottom:8px;">Pengajuan Berhasil Diproses!</h2>
+            <p style="color:var(--muted); max-width:520px; margin:0 auto 20px; line-height:1.5;">
+                Silakan periksa ringkasan dan status pengiriman di bawah ini. Konfirmasi kepada PIC terkait sesuai jadwal pengambilan.
+            </p>
+            <div id="success-summary" style="text-align:left; max-width:540px; margin:0 auto 22px; background:#f8fafc; border:1px solid var(--border-light); border-radius:10px; padding:14px 16px; font-size:0.86rem; line-height:1.6; word-break:break-word;"></div>
+            <button type="button" class="btn btn-primary" onclick="newSubmission()">+ Ajukan Peminjaman Lain</button>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="delete-item-modal">
+        <div class="modal-box">
+            <h3 style="color:#991b1b;">⚠️ Konfirmasi Hapus Barang</h3>
+            <p>Apakah Anda yakin ingin menghapus item berikut dari daftar peminjaman?</p>
+            <div class="modal-highlight" id="delete-item-info"></div>
+            <p style="font-size:0.82rem; margin-bottom:8px;">Ketik <b>HAPUS</b> untuk mengaktifkan tombol hapus:</p>
+            <input type="text" id="delete-item-confirm-input" placeholder="Ketik HAPUS" oninput="checkDeleteItemInput()"
+                   style="width:100%; padding:10px 12px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:16px; text-transform:uppercase;">
+            <div class="modal-actions">
+                <button class="btn btn-outline btn-sm" type="button" onclick="closeDeleteItemModal()">Batal</button>
+                <button class="btn btn-danger btn-sm" type="button" id="btn-confirm-delete-item" onclick="confirmDeleteItem()" disabled>Hapus Item</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="reset-modal">
+        <div class="modal-box">
+            <h3 style="color:#b45309;">⚠️ Kosongkan Seluruh Form?</h3>
+            <p>Semua isian biodata, jadwal, dan daftar barang yang sudah Anda pilih akan dihapus.</p>
+            <p style="font-size:0.82rem; margin-bottom:8px;">Ketik <b>RESET</b> untuk melanjutkan:</p>
+            <input type="text" id="reset-confirm-input" placeholder="Ketik RESET" oninput="checkResetInput()"
+                   style="width:100%; padding:10px 12px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:16px; text-transform:uppercase;">
+            <div class="modal-actions">
+                <button class="btn btn-outline btn-sm" type="button" onclick="closeResetModal()">Batal</button>
+                <button class="btn btn-danger btn-sm" type="button" id="btn-confirm-reset" onclick="confirmResetAll()" disabled>Ya, Kosongkan</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="gas-modal">
+        <div class="modal-box">
+            <h3>⚙️ Koneksi Google Sheets (Apps Script)</h3>
+            <p>URL Web App default sudah tertanam otomatis. Ubah hanya jika Anda memindahkan proyek ke deployment baru (berakhiran <code>/exec</code>).</p>
+            <div class="url-note"><b>URL Default:</b> https://script.google.com/macros/s/AKfycbyFHsKgjUYYWTIV9676ck8ihwF6n8YjlS2cQct1Ou0OrUoFfWeIBeDWzQOGGLuseG1BFg/exec</div>
+            <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+                   style="width:100%; padding:10px 12px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:14px;">
+            <div class="modal-actions">
+                <button class="btn btn-outline btn-sm" type="button" onclick="resetGasUrl()">Pakai Default</button>
+                <button class="btn btn-outline btn-sm" type="button" onclick="closeGasModal()">Tutup</button>
+                <button class="btn btn-primary btn-sm" type="button" onclick="saveGasUrl()">Simpan URL</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const GAS_URL_KEY = "DTETI_GAS_WEBAPP_URL";
+        const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbyFHsKgjUYYWTIV9676ck8ihwF6n8YjlS2cQct1Ou0OrUoFfWeIBeDWzQOGGLuseG1BFg/exec";
+        let GAS_URL = DEFAULT_GAS_URL;
+
+        function safeGetStorage(key) {
+            try {
+                return window.localStorage ? window.localStorage.getItem(key) : null;
+            } catch (e) {
+                console.warn("localStorage tidak tersedia:", e);
+                return null;
+            }
+        }
+        function safeSetStorage(key, val) {
+            try {
+                if (window.localStorage) window.localStorage.setItem(key, val);
+            } catch (e) {
+                console.warn("Gagal menyimpan ke localStorage:", e);
+            }
+        }
+        function safeRemoveStorage(key) {
+            try {
+                if (window.localStorage) window.localStorage.removeItem(key);
+            } catch (e) {
+                console.warn("Gagal menghapus dari localStorage:", e);
+            }
+        }
+
+        const savedUrl = safeGetStorage(GAS_URL_KEY);
+        if (savedUrl && savedUrl.includes("/exec")) {
+            GAS_URL = savedUrl;
+        }
+
+        const GSHEET_HEADERS = {
+            capWaktu: "Cap waktu",
+            nama: "Nama Mahasiswa",
+            nim: "NIM",
+            wa: "No. WA Aktif",
+            email: "Email Aktif",
+            jenis: "Jenis peminjaman aset",
+            barang: "Sebutkan apa saja yang mau dipinjam (spesifik nama/merek/seri/dll) / Nama ruang di lingkungan DTETI yang mau dipinjam",
+            kegiatan: "Dipinjam untuk mendukung kegiatan apa?",
+            weekend: "Apakah kegiatan tersebut dilaksanakan di waktu weekend (Sabtu/Minggu)?",
+            jadwal: "Sebutkan tanggal mulai pinjam dan rencana dikembalikan ke Staf Aset DTETI (sebutkan Hari apa, Tanggal berapa, Jam berapa)",
+            catatan: "Catatan Staf terkait (tuliskan di sini jika ada keluhan kepada peminjam, misal: mendadak, barang rusak, hilang, lama belum kembali, kotor, setting ruangan tidak kembali seperti semula, dll)"
+        };
+
+        const ITEM_CATALOG = {
+            "Multimedia": [
+                { emoji: "📷", name: "Kamera Sony A6600" },
+                { emoji: "📹", name: "Camcorder / Handycam" },
+                { emoji: "🔭", name: "Tripod Kamera" },
+                { emoji: "🎙️", name: "Mic Wireless Saramonic" },
+                { emoji: "🎤", name: "Microphone Kabel / Dynamic" },
+                { emoji: "💡", name: "Lighting LED Studio" },
+                { emoji: "📽️", name: "Proyektor Portable" },
+                { emoji: "🔊", name: "Speaker Portable / Sound System" },
+                { emoji: "🖥️", name: "Switcher / Capture Card HDMI" }
+            ],
+            "Non Multimedia": [
+                { emoji: "🔌", name: "Kabel Roll / Stop Kontak Panjang" },
+                { emoji: "📺", name: "Kabel HDMI" },
+                { emoji: "🪑", name: "Kursi Lipat / Kursi Kuliah" },
+                { emoji: "🪵", name: "Meja Registrasi / Meja Lipat" },
+                { emoji: "🪧", name: "Stand Banner / Tripod Banner" },
+                { emoji: "📋", name: "Papan Tulis / Whiteboard Portable" },
+                { emoji: "🚩", name: "Tiang Bendera / Queue Line" }
+            ],
+            "Ruang": [
+                { emoji: "🏛️", name: "Ruang E6" },
+                { emoji: "🏛️", name: "Ruang E7" },
+                { emoji: "🏛️", name: "Ruang E8" },
+                { emoji: "🎓", name: "Ruang Sidang DTETI" },
+                { emoji: "💻", name: "Ruang Diskusi / Co-Working" },
+                { emoji: "👥", name: "Ruang Rapat Lt. 1 / Lt. 2" },
+                { emoji: "🏟️", name: "Selasar / Lobby DTETI" }
+            ]
+        };
+
+        let currentCategory = "Multimedia";
+        let selectedItems = [];
+        let pendingDeleteIdx = -1;
+
+        function showToast(msg) {
+            const el = document.getElementById("toast");
+            el.textContent = msg;
+            el.classList.add("show");
+            setTimeout(() => el.classList.remove("show"), 3200);
+        }
+
+        function updateConnectionBadge() {
+            const el = document.getElementById("conn-status");
+            if (GAS_URL && GAS_URL.includes("/exec")) {
+                el.innerHTML = `<span class="sync-dot dot-ok"></span><span>Koneksi Google Sheets: <b>Terhubung (Siap Kirim)</b></span>`;
+            } else {
+                el.innerHTML = `<span class="sync-dot dot-warn"></span><span>Koneksi Google Sheets: <b>Belum diatur</b></span>`;
+            }
+        }
+
+        function openGasModal() {
+            document.getElementById("gas-url-input").value = GAS_URL;
+            document.getElementById("gas-modal").style.display = "flex";
+        }
+        function closeGasModal() {
+            document.getElementById("gas-modal").style.display = "none";
+        }
+        function resetGasUrl() {
+            safeRemoveStorage(GAS_URL_KEY);
+            GAS_URL = DEFAULT_GAS_URL;
+            document.getElementById("gas-url-input").value = DEFAULT_GAS_URL;
+            updateConnectionBadge();
+            closeGasModal();
+            showToast("Kembali menggunakan URL default.");
+        }
+        function saveGasUrl() {
+            const val = document.getElementById("gas-url-input").value.trim();
+            if (!val || !val.includes("/exec")) {
+                alert("Pastikan URL Web App Apps Script berakhiran /exec");
+                return;
+            }
+            GAS_URL = val;
+            safeSetStorage(GAS_URL_KEY, val);
+            updateConnectionBadge();
+            closeGasModal();
+            showToast("Koneksi Google Sheets disimpan!");
+        }
+
+        function selectCategory(cat) {
+            currentCategory = cat;
+            document.getElementById("f-jenis").value = cat;
+            document.querySelectorAll(".cat-card").forEach(c => {
+                c.classList.toggle("active", c.dataset.cat === cat);
+            });
+            document.getElementById("dropdown-label").textContent = `Pilih ${cat === "Ruang" ? "Ruangan" : "Barang " + cat} dari Daftar:`;
+            populateDropdown(cat);
+        }
+
+        function populateDropdown(cat) {
+            const sel = document.getElementById("item-dropdown");
+            const items = ITEM_CATALOG[cat] || [];
+            sel.innerHTML = items.map(it =>
+                `<option value="${it.name}" data-emoji="${it.emoji}">${it.emoji} ${it.name}</option>`
+            ).join("") + `<option value="__CUSTOM__" data-emoji="✨">✨ Lainnya (ketik manual)...</option>`;
+            toggleCustomInput();
+        }
+
+        function toggleCustomInput() {
+            const val = document.getElementById("item-dropdown").value;
+            document.getElementById("custom-item-wrap").style.display = (val === "__CUSTOM__") ? "flex" : "none";
+        }
+
+        function addSelectedItem() {
+            const sel = document.getElementById("item-dropdown");
+            const opt = sel.options[sel.selectedIndex];
+            const qty = Math.max(1, parseInt(document.getElementById("item-qty").value, 10) || 1);
+            let name = sel.value;
+            let emoji = opt ? (opt.dataset.emoji || "📦") : "📦";
+
+            if (name === "__CUSTOM__") {
+                name = document.getElementById("custom-item-name").value.trim();
+                if (!name) {
+                    showToast("Silakan ketik nama barang/ruangan terlebih dahulu.");
+                    document.getElementById("custom-item-name").focus();
+                    return;
+                }
+                document.getElementById("custom-item-name").value = "";
+            }
+
+            selectedItems.push({ category: currentCategory, emoji, name, qty });
+            document.getElementById("item-qty").value = 1;
+            renderSelectedItems();
+            showToast(`${emoji} ${name} ditambahkan.`);
+        }
+
+        function renderSelectedItems() {
+            const wrap = document.getElementById("selected-list");
+            if (!selectedItems.length) {
+                wrap.innerHTML = `<div class="selected-empty">Belum ada barang/ruangan dipilih. Gunakan dropdown di atas untuk menambahkan.</div>`;
+                return;
+            }
+            wrap.innerHTML = selectedItems.map((it, idx) => `
+                <div class="selected-item">
+                    <div class="item-info">
+                        <div class="item-emoji">${it.emoji}</div>
+                        <div>
+                            <div class="item-name">${it.name}</div>
+                            <div class="item-meta">Kategori: ${it.category}</div>
+                        </div>
+                    </div>
+                    <div class="item-actions">
+                        <span class="qty-badge">${it.qty}x</span>
+                        <button type="button" class="btn btn-danger-soft btn-sm" onclick="openDeleteItemModal(${idx})">Hapus</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function openDeleteItemModal(idx) {
+            const it = selectedItems[idx];
+            if (!it) return;
+            pendingDeleteIdx = idx;
+            document.getElementById("delete-item-info").textContent = `${it.emoji} ${it.name} (${it.qty}x) — ${it.category}`;
+            document.getElementById("delete-item-confirm-input").value = "";
+            document.getElementById("btn-confirm-delete-item").disabled = true;
+            document.getElementById("delete-item-modal").style.display = "flex";
+            setTimeout(() => document.getElementById("delete-item-confirm-input").focus(), 50);
+        }
+        function closeDeleteItemModal() {
+            pendingDeleteIdx = -1;
+            document.getElementById("delete-item-modal").style.display = "none";
+        }
+        function checkDeleteItemInput() {
+            const val = document.getElementById("delete-item-confirm-input").value.trim().toUpperCase();
+            document.getElementById("btn-confirm-delete-item").disabled = (val !== "HAPUS");
+        }
+        function confirmDeleteItem() {
+            if (pendingDeleteIdx >= 0) {
+                selectedItems.splice(pendingDeleteIdx, 1);
+                renderSelectedItems();
+                showToast("Item dihapus dari daftar.");
+            }
+            closeDeleteItemModal();
+        }
+
+        function openResetModal() {
+            document.getElementById("reset-confirm-input").value = "";
+            document.getElementById("btn-confirm-reset").disabled = true;
+            document.getElementById("reset-modal").style.display = "flex";
+            setTimeout(() => document.getElementById("reset-confirm-input").focus(), 50);
+        }
+        function closeResetModal() {
+            document.getElementById("reset-modal").style.display = "none";
+        }
+        function checkResetInput() {
+            const val = document.getElementById("reset-confirm-input").value.trim().toUpperCase();
+            document.getElementById("btn-confirm-reset").disabled = (val !== "RESET");
+        }
+        function confirmResetAll() {
+            document.getElementById("borrow-form").reset();
+            selectedItems = [];
+            renderSelectedItems();
+            selectCategory("Multimedia");
+            closeResetModal();
+            showToast("Seluruh isian form telah dikosongkan.");
+        }
+
+        function formatTimestampISO(d) {
+            const pad = n => String(n).padStart(2, "0");
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+        }
+
+        function formatDateTimeID(dtVal) {
+            if (!dtVal) return "-";
+            const normalized = dtVal.replace(" ", "T");
+            const d = new Date(normalized);
+            if (isNaN(d.getTime())) return dtVal;
+            return d.toLocaleString("id-ID", {
+                weekday: "long",
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+        }
+
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+            if (!selectedItems.length) {
+                showToast("⚠️ Tambahkan minimal 1 barang atau ruangan dari dropdown!");
+                return;
+            }
+
+            const mulaiVal = document.getElementById("f-mulai").value;
+            const kembaliVal = document.getElementById("f-kembali").value;
+            const mulaiDate = new Date((mulaiVal || "").replace(" ", "T"));
+            const kembaliDate = new Date((kembaliVal || "").replace(" ", "T"));
+            if (!mulaiVal || !kembaliVal || isNaN(mulaiDate.getTime()) || isNaN(kembaliDate.getTime())) {
+                showToast("⚠️ Lengkapi tanggal dan jam mulai serta kembali!");
+                return;
+            }
+            if (kembaliDate <= mulaiDate) {
+                showToast("⚠️ Waktu rencana kembali harus setelah waktu mulai pinjam!");
+                document.getElementById("f-kembali").focus();
+                return;
+            }
+
+            const btn = document.getElementById("btn-submit");
+            btn.disabled = true;
+            btn.textContent = "⏳ Mengirim...";
+
+            const barangText = selectedItems.map(it => `${it.name} (${it.qty})`).join("\n");
+            const jadwalText = `${formatDateTimeID(mulaiVal)} - ${formatDateTimeID(kembaliVal)}`;
+            const nowStr = formatTimestampISO(new Date());
+
+            const payload = {
+                [GSHEET_HEADERS.capWaktu]: nowStr,
+                [GSHEET_HEADERS.nama]: document.getElementById("f-nama").value.trim(),
+                [GSHEET_HEADERS.nim]: document.getElementById("f-nim").value.trim(),
+                [GSHEET_HEADERS.wa]: document.getElementById("f-wa").value.trim(),
+                [GSHEET_HEADERS.email]: document.getElementById("f-email").value.trim(),
+                [GSHEET_HEADERS.jenis]: document.getElementById("f-jenis").value,
+                [GSHEET_HEADERS.barang]: barangText,
+                [GSHEET_HEADERS.kegiatan]: document.getElementById("f-kegiatan").value.trim(),
+                [GSHEET_HEADERS.weekend]: document.getElementById("f-weekend").value,
+                [GSHEET_HEADERS.jadwal]: jadwalText,
+                [GSHEET_HEADERS.catatan]: document.getElementById("f-catatan-mhs").value.trim()
+            };
+
+            let sentToSheet = false;
+            let savedRow = null;
+            let errorMsg = "";
+
+            if (GAS_URL && GAS_URL.includes("/exec")) {
+                try {
+                    const res = await fetch(GAS_URL, {
+                        method: "POST",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify({ action: "add", insertTop: true, rowNumber: 2, data: payload })
+                    });
+                    const text = await res.text();
+                    try {
+                        const json = JSON.parse(text);
+                        if (json.status === "ok") {
+                            sentToSheet = true;
+                            savedRow = json.rowNumber || null;
+                        } else {
+                            errorMsg = json.message || "Respon server tidak OK";
+                        }
+                    } catch (_) {
+                        if (res.ok) {
+                            sentToSheet = true;
+                        } else {
+                            errorMsg = "Server mengembalikan respon tidak valid";
+                        }
+                    }
+                } catch (err) {
+                    console.warn("Gagal kirim ke G-Sheet:", err);
+                    errorMsg = "Koneksi terblokir (pastikan dibuka lewat Chrome/Safari & koneksi internet aktif)";
+                }
+            }
+
+            btn.disabled = false;
+            btn.textContent = "🚀 Kirim Pengajuan Peminjaman";
+
+            document.getElementById("borrow-form").style.display = "none";
+            document.getElementById("success-view").style.display = "block";
+            document.getElementById("success-summary").innerHTML = `
+                <b>Nama:</b> ${payload[GSHEET_HEADERS.nama]} (${payload[GSHEET_HEADERS.nim]})<br>
+                <b>Cap Waktu:</b> ${nowStr}<br>
+                <b>Jenis Aset:</b> ${payload[GSHEET_HEADERS.jenis]}<br>
+                <b>Daftar Barang/Ruang:</b><br>${barangText.replace(/\n/g, "<br>")}<br>
+                <b>Jadwal:</b> ${jadwalText}<br>
+                <b>Status Pengiriman:</b> ${sentToSheet ? `✅ Tersimpan ke Google Sheets${savedRow ? ` (Baris ${savedRow})` : ""}` : `⚠️ Gagal kirim (${errorMsg || "URL /exec belum diatur"})`}
+            `;
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function newSubmission() {
+            document.getElementById("borrow-form").reset();
+            selectedItems = [];
+            renderSelectedItems();
+            selectCategory("Multimedia");
+            document.getElementById("success-view").style.display = "none";
+            document.getElementById("borrow-form").style.display = "block";
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            updateConnectionBadge();
+            selectCategory("Multimedia");
+        });
+    </script>
+</body>
+</html>
