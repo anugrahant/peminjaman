@@ -1435,5 +1435,39 @@ Status peminjaman Anda telah kami perbarui menjadi SUDAH KEMBALI. Salam, Sarpras
             </div>
         </div>
     </div>
+
+<script>
+  const ADMIN_USER = "admin";
+  const ADMIN_PASS = "dteti2026";
+
+  if (sessionStorage.getItem("dteti_admin_logged_in") === "true") {
+    document.getElementById("loginOverlay").style.display = "none";
+  }
+
+  function cekLoginAdmin() {
+    const u = document.getElementById("loginUser").value.trim();
+    const p = document.getElementById("loginPass").value;
+    const err = document.getElementById("loginError");
+
+    if (u === ADMIN_USER && p === ADMIN_PASS) {
+      sessionStorage.setItem("dteti_admin_logged_in", "true");
+      document.getElementById("loginOverlay").style.display = "none";
+      err.style.display = "none";
+    } else {
+      err.style.display = "block";
+    }
+  }
+
+  function logoutAdmin() {
+    sessionStorage.removeItem("dteti_admin_logged_in");
+    document.getElementById("loginUser").value = "";
+    document.getElementById("loginPass").value = "";
+    document.getElementById("loginOverlay").style.display = "flex";
+  }
+
+  document.getElementById("loginPass").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") cekLoginAdmin();
+  });
+</script>
 </body>
 </html>
