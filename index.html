@@ -364,14 +364,13 @@
         <p>Ajukan peminjaman peralatan multimedia, non-multimedia, atau ruangan dengan lebih cepat, visual, dan langsung terhubung ke rekap staf.</p>
     </header>
 
-    <div class="container">
-        <div class="sync-bar">
+   <div class="container">
+        <div class="sync-bar" style="display: none;">
             <div id="conn-status">
                 <span class="sync-dot dot-ok"></span>
                 <span>Koneksi Google Sheets: <b>Terhubung (Siap Kirim)</b></span>
             </div>
             <button class="btn btn-outline btn-sm" type="button" onclick="openGasModal()">⚙️ Atur Koneksi</button>
-<a>Copas ke kolom Atur Koneksi: https://script.google.com/macros/s/AKfycbyFHsKgjUYYWTIV9676ck8ihwF6n8YjlS2cQct1Ou0OrUoFfWeIBeDWzQOGGLuseG1BFg/exec</a>
         </div>
 
         <form id="borrow-form" onsubmit="handleFormSubmit(event)">
