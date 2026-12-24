@@ -847,6 +847,66 @@ Status peminjaman Anda telah kami perbarui menjadi SUDAH KEMBALI. Salam, Sarpras
             return isNaN(t) ? 0 : t;
         }
 
+        function isSudahJatuhTempo(jadwalText, status) {
+            const s = String(status || "").toLowerCase();
+            if (s.includes("sudah") || s.includes("kembali") || s.includes("batal")) {
+                return false;
+            }
+            const teks = String(jadwalText || "");
+            const matchIso = teks.match(/(\d{4}-\d{2}-\d{2})/g);
+            let tglAkhir = null;
+
+            if (matchIso && matchIso.length > 0) {
+                tglAkhir = new Date(matchIso[matchIso.length - 1] + "T23:59:59");
+            } else {
+                const bulanMap = {
+                    jan: 0, januari: 0, feb: 1, februari: 1, mar: 2, maret: 2,
+                    apr: 3, april: 3, mei: 4, jun: 5, juni: 5, jul: 6, juli: 6,
+                    agu: 7, agt: 7, agustus: 7, sep: 8, sept: 8, september: 8,
+                    okt: 9, oktober: 9, nov: 10, november: 10, des: 11, desember: 11
+                };
+                const matchTeks = [...teks.toLowerCase().matchAll(/(\d{1,2})\s+([a-z]+)\s+(\d{4})/g)];
+                if (matchTeks.length > 0) {
+                    const last = matchTeks[matchTeks.length - 1];
+                    const bln = bulanMap[last[2]];
+                    if (bln !== undefined) {
+                        tglAkhir = new Date(parseInt(last[3]), bln, parseInt(last[1]), 23, 59, 59);
+                    }
+                }
+            }
+
+            if (!tglAkhir || isNaN(tglAkhir.getTime())) return false;
+            return new Date() > tglAkhir;
+        }
+
+        function kirimWAByIndex(idx, tipe) {
+            const r = allRecords[idx];
+            if (!r) return;
+
+            let hp = String(r.waLink || r.wa || "").replace(/[^0-9]/g, "");
+            if (hp.startsWith("0")) hp = "62" + hp.slice(1);
+            if (hp.startsWith("8")) hp = "62" + hp;
+
+            if (!hp || hp.length < 9) {
+                alert("Nomor WhatsApp mahasiswa tidak valid: " + (r.wa || "-"));
+                return;
+            }
+
+            const aset = String(r.barang || "-").replace(/\n/g, ", ");
+            let pesan = "";
+
+            if (tipe === "jatuhtempo") {
+                pesan = `Halo ${r.nama}, kami dari Admin Sarpras DTETI UGM mengingatkan bahwa peminjaman *${r.id}* (${aset}) dengan jadwal *${r.jadwal || "-"}* sudah *jatuh tempo*. Mohon segera melakukan pengembalian/konfirmasi. Terima kasih.`;
+            } else if (tipe === "belum") {
+                pesan = `Halo ${r.nama}, kami dari Admin Sarpras DTETI UGM menginformasikan bahwa peminjaman *${r.id}* (${aset}) tercatat *belum dikembalikan*. Mohon untuk segera dikembalikan ke lokasi peminjaman. Terima kasih.`;
+            } else if (tipe === "terimakasih") {
+                pesan = `Halo ${r.nama}, terima kasih telah mengembalikan peminjaman *${r.id}* (${aset}) dengan baik di Sarpras DTETI UGM. Semoga kegiatannya lancar dan sukses selalu!`;
+            }
+
+            const url = `https://wa.me/${hp}?text=${encodeURIComponent(pesan)}`;
+            window.open(url, "_blank");
+        }
+
         function getFiltered() {
             const q = document.getElementById("search-input").value.toLowerCase().trim();
             const jenis = document.getElementById("filter-jenis").value;
@@ -949,7 +1009,6 @@ Status peminjaman Anda telah kami perbarui menjadi SUDAH KEMBALI. Salam, Sarpras
                     `;
                 }).join("");
             }
-
             if (isAll) {
                 document.getElementById("page-info").textContent =
                     `Menampilkan semua ${filtered.length} data`;
