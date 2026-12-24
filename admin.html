@@ -1528,24 +1528,46 @@ Status peminjaman Anda telah kami perbarui menjadi SUDAH KEMBALI. Salam, Sarpras
     </div>
 
 <script>
-  const ADMIN_USER = "admin";
-  const ADMIN_PASS = "dteti2026";
+  const LOGIN_API_URL = "TEMPEL_URL_WEB_APP_ANDA_DI_SINI";
 
   if (sessionStorage.getItem("dteti_admin_logged_in") === "true") {
     document.getElementById("loginOverlay").style.display = "none";
   }
 
-  function cekLoginAdmin() {
+  async function cekLoginAdmin() {
     const u = document.getElementById("loginUser").value.trim();
     const p = document.getElementById("loginPass").value;
     const err = document.getElementById("loginError");
+    const btn = document.querySelector("#loginOverlay button");
 
-    if (u === ADMIN_USER && p === ADMIN_PASS) {
-      sessionStorage.setItem("dteti_admin_logged_in", "true");
-      document.getElementById("loginOverlay").style.display = "none";
-      err.style.display = "none";
-    } else {
+    if (!u || !p) {
+      err.textContent = "Username dan password wajib diisi.";
       err.style.display = "block";
+      return;
+    }
+
+    if (btn) { btn.disabled = true; btn.textContent = "Memeriksa..."; }
+    err.style.display = "none";
+
+    try {
+      const url = `${LOGIN_API_URL}?action=login&user=${encodeURIComponent(u)}&pass=${encodeURIComponent(p)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+
+      if (data.success) {
+        sessionStorage.setItem("dteti_admin_logged_in", "true");
+        document.getElementById("loginOverlay").style.display = "none";
+        err.style.display = "none";
+      } else {
+        err.textContent = "Username atau password salah!";
+        err.style.display = "block";
+      }
+    } catch (e) {
+      err.textContent = "Gagal terhubung ke server login. Coba lagi.";
+      err.style.display = "block";
+      console.error(e);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Login"; }
     }
   }
 
