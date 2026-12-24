@@ -890,7 +890,7 @@ Status peminjaman Anda telah kami perbarui menjadi SUDAH KEMBALI. Salam, Sarpras
             const tbody = document.getElementById("table-body");
 
             if (!slice.length) {
-                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#64748b;padding:28px;">Tidak ada data yang ditemukan.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#64748b;padding:28px;">Tidak ada data yang ditemukan.</td></tr>`;
             } else {
                 tbody.innerHTML = slice.map(r => {
                     const idx = allRecords.indexOf(r);
@@ -901,6 +901,13 @@ Status peminjaman Anda telah kami perbarui menjadi SUDAH KEMBALI. Salam, Sarpras
                     const weekendBadge = r.weekend === "Ya"
                         ? `<br><span class="badge badge-info" style="margin-top:4px;">Weekend</span>`
                         : "";
+
+                    // Logika aktif/mati tombol WA
+                    const statusText = String(r.status || "").toLowerCase();
+                    const sudahKembali = statusText.includes("sudah");
+                    const belumKembali = statusText.includes("belum");
+                    const jatuhTempo = isSudahJatuhTempo(r.jadwal, r.status);
+
                     return `
                         <tr>
                             <td><strong>${r.id}</strong><br><small style="color:#64748b">${r.capWaktu || "-"}</small></td>
@@ -912,6 +919,31 @@ Status peminjaman Anda telah kami perbarui menjadi SUDAH KEMBALI. Salam, Sarpras
                             <td style="white-space:nowrap;">
                                 <button class="btn btn-outline btn-sm" onclick="editRecord(${idx})">Edit</button>
                                 <button class="btn btn-danger btn-sm" onclick="deleteRecord(${idx})">Hapus</button>
+                            </td>
+                            <td style="white-space:nowrap;">
+                                <div style="display:flex; gap:4px; flex-wrap:nowrap;">
+                                    <button type="button" class="btn btn-sm"
+                                        ${jatuhTempo ? "" : "disabled"}
+                                        style="${jatuhTempo ? 'background:#dc2626;color:#fff;cursor:pointer;' : 'background:#e2e8f0;color:#94a3b8;cursor:not-allowed;'}"
+                                        title="${jatuhTempo ? 'Kirim WA Reminder Jatuh Tempo' : 'Belum jatuh tempo'}"
+                                        onclick="kirimWAByIndex(${idx}, 'jatuhtempo')">
+                                        ⏰ Jatuh Tempo
+                                    </button>
+                                    <button type="button" class="btn btn-sm"
+                                        ${belumKembali ? "" : "disabled"}
+                                        style="${belumKembali ? 'background:#d97706;color:#fff;cursor:pointer;' : 'background:#e2e8f0;color:#94a3b8;cursor:not-allowed;'}"
+                                        title="Kirim WA Reminder Segera Dikembalikan"
+                                        onclick="kirimWAByIndex(${idx}, 'belum')">
+                                        🔔 Segera Kembali
+                                    </button>
+                                    <button type="button" class="btn btn-sm"
+                                        ${sudahKembali ? "" : "disabled"}
+                                        style="${sudahKembali ? 'background:#16a34a;color:#fff;cursor:pointer;' : 'background:#e2e8f0;color:#94a3b8;cursor:not-allowed;'}"
+                                        title="Kirim WA Ucapan Terima Kasih"
+                                        onclick="kirimWAByIndex(${idx}, 'terimakasih')">
+                                        🙏 Terima Kasih
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                     `;
@@ -928,7 +960,6 @@ Status peminjaman Anda telah kami perbarui menjadi SUDAH KEMBALI. Salam, Sarpras
             document.getElementById("prev-btn").disabled = isAll || currentPage <= 1;
             document.getElementById("next-btn").disabled = isAll || currentPage >= totalPages;
         }
-
         function changePage(delta) {
             renderTable(currentPage + delta);
         }
