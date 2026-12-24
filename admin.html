@@ -1327,9 +1327,8 @@ Status peminjaman Anda telah kami perbarui menjadi SUDAH KEMBALI. Salam, Sarpras
         /* === SINKRONISASI GOOGLE APPS SCRIPT (DUA ARAH) === */
         const GAS_URL_KEY = "DTETI_GAS_WEBAPP_URL";
         // Opsional: jika ingin URL langsung tertanam permanen di file HTML, isi DEFAULT_GAS_URL di bawah ini:
-        const DEFAULT_GAS_URL = "https://script.google.com/macros/library/d/1wNcebYX8cIjcclIerYmGffyag6z9gS0IJOH4nUPs5-3RizoNlqdlGodH/6";
+        const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbwBKuBsnLHz3OCIohkZANOnGb6_QlGZ2nIMVSYQlaD60Gp0Rqu62NBV-MotkyJft-QZyg/exec";
         let GAS_URL = localStorage.getItem(GAS_URL_KEY) || DEFAULT_GAS_URL;
-
         const GSHEET_HEADERS = {
             capWaktu: "Cap waktu",
             nama: "Nama Mahasiswa",
@@ -1529,7 +1528,7 @@ Status peminjaman Anda telah kami perbarui menjadi SUDAH KEMBALI. Salam, Sarpras
     </div>
 
 <script>
-  const LOGIN_API_URL = "https://script.google.com/macros/library/d/1wNcebYX8cIjcclIerYmGffyag6z9gS0IJOH4nUPs5-3RizoNlqdlGodH/6";
+  const LOGIN_API_URL = "https://script.google.com/macros/s/AKfycbwBKuBsnLHz3OCIohkZANOnGb6_QlGZ2nIMVSYQlaD60Gp0Rqu62NBV-MotkyJft-QZyg/exec";
 
   if (sessionStorage.getItem("dteti_admin_logged_in") === "true") {
     document.getElementById("loginOverlay").style.display = "none";
